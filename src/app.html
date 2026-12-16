@@ -1,0 +1,1026 @@
+
+    <!-- Kopfbereich & einheitliche 3-Reiter-Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+                <!-- Markenlogo & Titel -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-display font-bold text-base shadow-sm shrink-0" title="Innovation2Didactics (I2D)">
+                        I2D
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight">
+                                4K-Entwicklungstool
+                            </h1>
+                            <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-orange-100 text-orange-800">
+                                Formativ &amp; Transparent
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500">
+                            Innovation2Didactics (I2D) · Kompetenzentwicklung statt Defizitlogik
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Steuerelemente, 3-Reiter-Navigation & JSON-DB -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Betriebsmodus-Umschalter: Vorführversion vs. Passwortschutz -->
+                    <div id="authModeToggleGroup" class="inline-flex rounded-xl bg-slate-900 p-1 text-xs no-print" title="Zwischen offener Vorführversion und Passwortschutz wechseln">
+                        <button id="modeBtn-demo" onclick="setAuthMode('demo')" class="px-2.5 py-1 rounded-lg font-semibold bg-orange-500 text-white transition">
+                            Vorführversion
+                        </button>
+                        <button id="modeBtn-protected" onclick="setAuthMode('protected')" class="px-2.5 py-1 rounded-lg font-semibold text-slate-300 hover:text-white transition flex items-center gap-1">
+                            <span>🔒 Passwortschutz</span>
+                        </button>
+                    </div>
+
+                    <!-- Aktive Sitzungsanzeige & Sperren/Abmelden (nur im Passwortschutz-Modus) -->
+                    <div id="activeSessionBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-950 no-print">
+                        <span id="activeSessionLabel">🔒 Angemeldet</span>
+                        <button onclick="logoutAuthSession()" title="Sitzung sperren / Abmelden" class="ml-1 px-2 py-0.5 rounded-lg bg-slate-900 text-white hover:bg-slate-700 text-[11px] font-semibold transition">
+                            Abmelden
+                        </button>
+                    </div>
+
+                    <!-- Einheitliche 3-Reiter-Navigation: Selbsteinschätzung | Peer | Lehrkraft -->
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="tablist" aria-label="Bewertungsperspektive wählen">
+                        <button id="roleTab-self" onclick="switchRoleTab('self')" role="tab" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-orange-600 text-white shadow-sm transition flex items-center gap-1.5">
+                            <span>1. Selbsteinschätzung</span>
+                        </button>
+                        <button id="roleTab-peer" onclick="switchRoleTab('peer')" role="tab" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                            <span>2. Peer</span>
+                        </button>
+                        <button id="roleTab-coach" onclick="switchRoleTab('coach')" role="tab" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                            <span>3. Lehrkraft</span>
+                            <span id="dbStudentCountBadge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-indigo-100 text-indigo-800 font-bold">0</span>
+                        </button>
+                    </div>
+
+                    <!-- Option 1: BNE-Sektor zuschalten -->
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition text-xs sm:text-sm select-none no-print">
+                        <input type="checkbox" id="toggleBne" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" onchange="toggleBneSector(this.checked)">
+                        <span class="font-medium text-slate-700">+ BNE-Sektor</span>
+                    </label>
+
+                    <!-- Option 2: Noten 1-6 direkt im Kreis -->
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition text-xs sm:text-sm select-none no-print">
+                        <input type="checkbox" id="toggleGrades" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" onchange="toggleGradeSector(this.checked)">
+                        <span class="font-medium text-slate-700">Noten 1–6 im Kreis</span>
+                    </label>
+
+                    <!-- Live-Kompass HUD Schnellzugriff -->
+                    <button id="headerHudToggleBtn" onclick="cycleHudSize()" title="Ansichtsgröße des schwebenden Live-Kompasses wechseln" class="no-print inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100 text-xs font-semibold transition">
+                        <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+                        <span id="headerHudLabel">Kompass: Orb</span>
+                    </button>
+
+                    <!-- JSON-Datenbank Export / Import -->
+                    <div id="jsonExportWrapper" class="relative inline-flex items-center gap-1.5 no-print">
+                        <button id="jsonExportBtn" onclick="handleJsonExportClick()" title="Eigene Daten als JSON-Datei speichern" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 hover:bg-slate-200 text-xs font-medium transition">
+                            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span id="jsonExportBtnLabel">JSON Export</span>
+                            <svg id="jsonExportCaret" class="w-3 h-3 text-slate-500 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+
+                        <!-- Lehrkraft-Auswahlmenü für JSON-Export (Alle vs. einzelner Name) -->
+                        <div id="lulExportMenu" class="hidden absolute right-0 top-full mt-2 w-72 rounded-2xl bg-white border border-slate-200 shadow-xl p-3.5 z-50 space-y-3 text-left">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">JSON-Export (Lehrkraft)</span>
+                                <button onclick="closeLulExportMenu()" class="text-slate-400 hover:text-slate-600 text-xs px-1">✕</button>
+                            </div>
+
+                            <button onclick="triggerJsonDownload('all')" class="w-full text-left p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition">
+                                <div class="text-xs font-bold text-indigo-950 flex items-center justify-between">
+                                    <span>Alle Schüler:innen &amp; Teams</span>
+                                    <span id="lulExportAllCount" class="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px]">0</span>
+                                </div>
+                                <div class="text-[11px] text-indigo-700 mt-0.5">Komplette Klassendatenbank exportieren</div>
+                            </button>
+
+                            <div class="pt-1 border-t border-slate-100 space-y-2">
+                                <label for="lulExportSingleSelect" class="block text-[11px] font-semibold text-slate-700">
+                                    Oder nur einen Namen exportieren:
+                                </label>
+                                <select id="lulExportSingleSelect" class="w-full px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:border-indigo-500">
+                                    <!-- Dynamisch befüllt -->
+                                </select>
+                                <button onclick="triggerJsonDownload('single', document.getElementById('lulExportSingleSelect').value)" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                                    Nur ausgewählten Namen exportieren
+                                </button>
+                            </div>
+                        </div>
+
+                        <label title="JSON-Datenbank oder Einzeldatei importieren" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-200 hover:bg-slate-200 text-xs font-medium transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <span>JSON Import</span>
+                            <input type="file" accept=".json,application/json" class="hidden" onchange="importDatabaseJson(event)">
+                        </label>
+                    </div>
+
+                    <!-- Drucken / Export -->
+                    <button onclick="openPrintPreview()" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs sm:text-sm font-medium transition shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Drucken</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- PASSWORTSCHUTZ-ZUGANGSPORTAL (nur sichtbar im Passwortschutz-Modus vor Anmeldung) -->
+    <section id="authGateOverlay" class="hidden flex-1 bg-gradient-to-br from-slate-100 via-orange-50/40 to-indigo-50/50 py-10 px-4 sm:px-6 flex items-center justify-center">
+        <div class="max-w-lg w-full bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+            <!-- Kopfbereich des Zugangsportals -->
+            <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-display font-bold text-base shrink-0 shadow-sm">
+                        I2D
+                    </div>
+                    <div>
+                        <div class="text-xs font-semibold uppercase tracking-wider text-orange-400">Geschützter Bereich</div>
+                        <h2 class="font-display font-bold text-lg">4K-Entwicklungstool · Anmeldung</h2>
+                    </div>
+                </div>
+                <button onclick="setAuthMode('demo')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-orange-200 border border-white/15 transition shrink-0">
+                    Zur Vorführversion →
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Bitte gib dein persönliches <strong>SuS-Passwort</strong>, dein <strong>Peer-Feedback-Passwort</strong> oder das <strong>Lehrkraft-Passwort</strong> ein. Du gelangst ausschließlich zu den für dich freigegebenen Daten.
+                </p>
+
+                <!-- Rollen-Vorauswahl (optional zur Orientierung) -->
+                <div class="grid grid-cols-3 gap-2" id="loginRoleHintGroup">
+                    <button type="button" onclick="selectLoginRoleHint('self')" id="loginHint-self" class="p-2.5 rounded-xl border border-orange-200 bg-orange-50/70 text-left transition">
+                        <div class="text-xs font-bold text-orange-950">1. Schüler:in</div>
+                        <div class="text-[10px] text-orange-800 mt-0.5">Nur eigene Seite</div>
+                    </button>
+                    <button type="button" onclick="selectLoginRoleHint('peer')" id="loginHint-peer" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-left hover:border-emerald-300 transition">
+                        <div class="text-xs font-bold text-slate-900">2. Peer</div>
+                        <div class="text-[10px] text-slate-600 mt-0.5">Nur Peer-Feedback</div>
+                    </button>
+                    <button type="button" onclick="selectLoginRoleHint('coach')" id="loginHint-coach" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-left hover:border-indigo-300 transition">
+                        <div class="text-xs font-bold text-slate-900">3. Lehrkraft</div>
+                        <div class="text-[10px] text-slate-600 mt-0.5">Alle Daten &amp; Admin</div>
+                    </button>
+                </div>
+
+                <!-- Passwort-Eingabeformular -->
+                <form onsubmit="event.preventDefault(); attemptPasswordLogin();" class="space-y-3">
+                    <div>
+                        <label for="authPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                            Persönliches Passwort / Zugangscode
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="authPasswordInput" autocomplete="current-password"
+                                   placeholder="Passwort eingeben..."
+                                   class="w-full px-4 py-3 pr-12 text-sm font-medium rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 bg-slate-50/50">
+                            <button type="button" onclick="toggleLoginPasswordVisibility()" title="Passwort anzeigen/verbergen"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-semibold px-1.5 py-1">
+                                👁
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="authLoginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-800">
+                        Ungültiges Passwort. Bitte prüfe deine Eingabe oder wende dich an deine Lehrkraft.
+                    </div>
+
+                    <button type="submit" class="w-full py-3 px-4 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-display font-bold text-sm shadow-sm transition">
+                        Bereich entsperren
+                    </button>
+                </form>
+
+                <!-- Einklappbare Test-Zugänge für die Beispieldatenbank -->
+                <details class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs">
+                    <summary class="cursor-pointer font-semibold text-slate-700 select-none">
+                        Test-Passwörter für Beispieldaten anzeigen
+                    </summary>
+                    <div id="demoCredentialsHintList" class="mt-2.5 pt-2.5 border-t border-slate-200 space-y-1.5 text-[11px] text-slate-600">
+                        <!-- Dynamisch aus database befüllt -->
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kontextleiste: Lernende/r, Projekt & Projektphase -->
+    <section id="contextBarSection" class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="activeStudentSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Schüler:in / Team (Datenbank)</label>
+                        <button id="ctxAddStudentBtn" onclick="switchRoleTab('coach', 'cockpit', true)" class="text-[11px] font-semibold text-orange-600 hover:text-orange-700 no-print">+ Neu anlegen</button>
+                    </div>
+                    <select id="activeStudentSelect" onchange="selectStudentFromDb(this.value)" class="w-full px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 bg-slate-50/50">
+                        <!-- Dynamisch aus JSON-Datenbank befüllt -->
+                    </select>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="projectTitleSelect" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projektthema / Fragestellung</label>
+                        <button id="ctxAddTopicBtn" onclick="openTopicManager()" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 no-print">+ Thema anlegen</button>
+                    </div>
+                    <select id="projectTitleSelect" onchange="selectProjectTopic(this.value)" class="w-full px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 bg-slate-50/50">
+                        <!-- Dynamisch aus JSON-Datenbank befüllt -->
+                    </select>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="projectPhase" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projektphase</label>
+                        <button id="ctxPlanPhasesBtn" onclick="switchRoleTab('coach', 'phases')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 no-print">Termine planen</button>
+                    </div>
+                    <select id="projectPhase" onchange="syncActiveRecordMetadata()" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 bg-slate-50/50">
+                        <!-- Dynamisch aus Phasenplan befüllt -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Einheitliche Perspektiven-Statusleiste + Lehrkraft-Untermenü -->
+            <div id="perspectiveStatusBar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2 rounded-xl bg-orange-50/80 border border-orange-200/80 text-xs">
+                <div class="flex items-center gap-2">
+                    <span id="perspectiveDot" class="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0"></span>
+                    <span id="perspectiveBannerText" class="font-semibold text-orange-950">
+                        Reiter 1: Selbsteinschätzung (SuS) – Eigene Kompetenzentwicklung &amp; Praxisbelege dokumentieren
+                    </span>
+                </div>
+
+                <!-- Unter-Navigation nur sichtbar im Reiter "Lehrkraft" -->
+                <div id="teacherSubNav" class="hidden inline-flex flex-wrap rounded-lg bg-white/90 p-0.5 border border-indigo-200 self-start sm:self-auto no-print">
+                    <button id="teacherSub-cockpit" onclick="switchTeacherSubView('cockpit')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
+                        360°-Reflexion &amp; Verwaltung
+                    </button>
+                    <button id="teacherSub-circle" onclick="switchTeacherSubView('circle')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-indigo-900 hover:bg-indigo-50 transition">
+                        Lehrkraft-Kreis &amp; Noten (1–6)
+                    </button>
+                    <button id="teacherSub-phases" onclick="switchTeacherSubView('phases')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-indigo-900 hover:bg-indigo-50 transition">
+                        Termine &amp; Phasenplan
+                    </button>
+                    <button id="teacherSub-passwords" onclick="switchTeacherSubView('passwords')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-indigo-900 hover:bg-indigo-50 transition">
+                        🔒 Passwörter &amp; Zugang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hauptbereich -->
+    <main id="mainAppContainer" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- ANSICHT A: STRUKTURIERTER BEWERTUNGSBOGEN (Reiter 1: Selbst, Reiter 2: Peer, Reiter 3b: Lehrkraft-Bewertung) -->
+        <div id="workspaceView" class="space-y-6">
+
+            <!-- Bewertungszeitpunkt & Projektverlauf (Termine 1 bis N) -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Bewertungszeitpunkt</span>
+                            <span id="sessionStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
+                                Termin 1 · Kick-Off (Start) ●
+                            </span>
+                        </div>
+                        <p id="sessionPhaseContextLabel" class="text-xs text-slate-500 mt-0.5">
+                            1. Kick-Off &amp; Standortbestimmung (Termin 1–2)
+                        </p>
+                    </div>
+
+                    <!-- Termin-Navigation -->
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <button onclick="selectEvaluationSession(1)" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Direkt zum Kick-Off (Termin 1) springen">
+                            Start (T1)
+                        </button>
+                        <div class="inline-flex items-center rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+                            <button id="btnPrevSession" onclick="stepEvaluationSession(-1)" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white disabled:opacity-40 transition" title="Vorheriger Termin">
+                                ◀
+                            </button>
+                            <select id="sessionSelect" onchange="selectEvaluationSession(this.value)" aria-label="Bewertungstermin auswählen" class="px-2.5 py-1 text-xs sm:text-sm font-semibold bg-transparent text-slate-900 focus:outline-none">
+                                <!-- Dynamisch befüllt -->
+                            </select>
+                            <button id="btnNextSession" onclick="stepEvaluationSession(1)" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white disabled:opacity-40 transition" title="Nächster Termin">
+                                ▶
+                            </button>
+                        </div>
+                        <button id="btnCopyPrevSession" onclick="copyFromPreviousSession()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold transition" title="Werte des vorherigen Termins als Ausgangspunkt übernehmen">
+                            Stand aus Vortag übernehmen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visueller Kompetenzzuwachs über alle Termine -->
+                <div class="pt-3 border-t border-slate-100">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                        <span class="text-[11px] font-semibold text-slate-500">
+                            Kompetenzverlauf über alle Termine (Klick auf einen Termin springt direkt dorthin · <span class="text-emerald-600 font-bold">●</span> = dokumentiert)
+                        </span>
+                        <div class="flex flex-wrap items-center gap-2.5 text-[11px]">
+                            <span class="inline-flex items-center gap-1 text-slate-600"><span class="w-2 h-2 rounded-full bg-orange-500"></span> Kreativität</span>
+                            <span class="inline-flex items-center gap-1 text-slate-600"><span class="w-2 h-2 rounded-full bg-yellow-500"></span> Krit. Denken</span>
+                            <span class="inline-flex items-center gap-1 text-slate-600"><span class="w-2 h-2 rounded-full bg-sky-500"></span> Kollaboration</span>
+                            <span class="inline-flex items-center gap-1 text-slate-600"><span class="w-2 h-2 rounded-full bg-violet-500"></span> Kommunikation</span>
+                        </div>
+                    </div>
+                    <div id="growthTimelineContainer" class="w-full overflow-x-auto rounded-xl bg-slate-50/70 border border-slate-200/80 p-2">
+                        <!-- Dynamisch per JS gerendert -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hauptkarte: 4 strukturierte Arbeitsreiter -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Reiter-Leiste -->
+                <div class="flex flex-wrap border-b border-slate-200 bg-slate-50/70 px-2 sm:px-4 pt-2 gap-1 no-print" role="tablist">
+                    <button id="tab-rubric" onclick="switchTab('rubric')" class="tab-btn-active px-3.5 py-2.5 text-xs sm:text-sm rounded-t-xl transition">
+                        1. Wissenschaftliches Raster (1–5)
+                    </button>
+                    <button id="tab-methods" onclick="switchTab('methods')" class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 rounded-t-xl transition">
+                        2. Methoden-Checkliste
+                    </button>
+                    <button id="tab-daily" onclick="switchTab('daily')" class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 rounded-t-xl transition">
+                        3. Projekttag &amp; Reflexion
+                    </button>
+                    <button id="tab-grades" onclick="switchTab('grades')" class="px-3.5 py-2.5 text-xs sm:text-sm text-slate-600 hover:text-slate-900 rounded-t-xl transition flex items-center gap-1.5">
+                        <span>4. Noten-Übersetzung (1–6)</span>
+                        <span id="gradeTabLockBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">Optional</span>
+                    </button>
+                </div>
+
+                <!-- Tab 1: Wissenschaftliches Kompetenzraster (Stufen 1–5 + Praxisbelege + Scaffolding) -->
+                <div id="panel-rubric" class="p-4 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Kriteriengeleitetes Entwicklungsraster (Stufe 1 bis 5)</h3>
+                            <p class="text-xs text-slate-500">Klicke pro Kompetenz auf die passende Entwicklungsstufe und dokumentiere darunter deinen Praxisbeleg.</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse min-w-[820px]">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="p-3 w-52 border-r border-slate-200">Kompetenz &amp; Modell</th>
+                                    <th class="p-3">Stufe 1 · Einsteigen</th>
+                                    <th class="p-3">Stufe 2 · Erproben</th>
+                                    <th class="p-3">Stufe 3 · Anwenden</th>
+                                    <th class="p-3">Stufe 4 · Vernetzen</th>
+                                    <th class="p-3">Stufe 5 · Gestalten</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rubricTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                                <!-- Dynamisch per JS befüllt -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Methoden-Checkliste (Zusatzfeld C) -->
+                <div id="panel-methods" class="p-4 sm:p-6 hidden">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Erlernte &amp; angewandte Methoden (Scaffolding-Tracker)</h3>
+                                <span id="methodProgressBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    0 / 20 erprobt
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">Klick auf eine Methode schaltet zwischen <strong>Offen</strong>, <strong>Erprobt (✓)</strong> und <strong>Sicher angewendet (★)</strong> – der Außenring im Kreis aktualisiert sich automatisch.</p>
+                        </div>
+                        <div class="flex items-center gap-2 no-print">
+                            <input type="text" id="customMethodInput" placeholder="Eigene Methode ergänzen..." class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-orange-500">
+                            <select id="customMethodComp" class="px-2 py-1.5 text-xs rounded-lg border border-slate-200 bg-white">
+                                <option value="creativity">Kreativität</option>
+                                <option value="critical">Kritisches Denken</option>
+                                <option value="collaboration">Kollaboration</option>
+                                <option value="communication">Kommunikation</option>
+                                <option value="bne">BNE</option>
+                            </select>
+                            <button onclick="addCustomMethod()" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-medium hover:bg-orange-700 transition">
+                                + Hinzufügen
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="methodsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Dynamische Methodenkarten -->
+                    </div>
+                </div>
+
+                <!-- Tab 3: Projekttag & Reflexionsroutinen (I2D Tagesstruktur) -->
+                <div id="panel-daily" class="p-4 sm:p-6 hidden">
+                    <div class="mb-4">
+                        <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">I2D Projekttag-Begleiter (Daily, Hospitation &amp; Tagesreflexion)</h3>
+                        <p class="text-xs text-slate-500">Strukturierte Reflexionsanker zur Aktivierung von Neugierde, Gestaltungslust und konstruktiver Fehlerkultur.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
+                            <div class="flex items-center gap-2 font-semibold text-sm text-amber-900">
+                                <span>☀️</span> Daily Check-in (Plenum)
+                            </div>
+                            <p class="text-xs text-amber-800/80">Wo stehe ich? Was steht heute an? Wo brauche ich Unterstützung?</p>
+                            <textarea id="dailyNote" oninput="syncActiveRecordMetadata()" rows="4" class="w-full p-2.5 text-xs rounded-lg border border-amber-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30" placeholder="Mein Fokus für heute &amp; benötigtes Scaffolding..."></textarea>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-2">
+                            <div class="flex items-center gap-2 font-semibold text-sm text-rose-900">
+                                <span>💡</span> „Fail of the day“ &amp; Erkenntnis
+                            </div>
+                            <p class="text-xs text-rose-800/80">Was hat heute nicht wie geplant funktioniert – und was haben wir daraus gelernt?</p>
+                            <textarea id="failNote" oninput="syncActiveRecordMetadata()" rows="4" class="w-full p-2.5 text-xs rounded-lg border border-rose-200 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30" placeholder="Unsere wichtigste Entdeckung aus einem Irrweg oder Test..."></textarea>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-2">
+                            <div class="flex items-center gap-2 font-semibold text-sm text-sky-900">
+                                <span>🤝</span> Peer-Hospitation &amp; Zuruf
+                            </div>
+                            <p class="text-xs text-sky-800/80">Welche Rückmeldung aus einer anderen Gruppe hat unser Projekt vorangebracht?</p>
+                            <textarea id="peerNote" oninput="syncActiveRecordMetadata()" rows="4" class="w-full p-2.5 text-xs rounded-lg border border-sky-200 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/30" placeholder="Konkrete Beobachtung oder Impuls aus der Hospitation..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Klassische Noten 1-6 (Zusatzfeld B - Optionales Übersetzungsfeld) -->
+                <div id="panel-grades" class="p-4 sm:p-6 hidden">
+                    <div id="gradeLockedNotice" class="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center max-w-2xl mx-auto my-2">
+                        <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        </div>
+                        <h4 class="font-display font-bold text-base text-slate-900 mb-1">Angstfreier Lernmodus aktiv</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-4">
+                            Um Angst vor summativer Bewertung abzubauen, sind Ziffernnoten im regulären Arbeitsmodus ausgeblendet. Wenn für Zeugnisse oder Leistungsnachweise eine formale Übersetzung in Noten (1–6) benötigt wird, kannst du den Noten-Sektor direkt im Kreis und hier einblenden.
+                        </p>
+                        <button onclick="document.getElementById('toggleGrades').checked = true; toggleGradeSector(true);" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-medium hover:bg-indigo-700 transition">
+                            Noten-Sektor (1–6) jetzt im Kreis &amp; Tab einblenden
+                        </button>
+                    </div>
+
+                    <div id="gradeTranslationContent" class="hidden space-y-5">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Kriteriengeleitete Übersetzung (Niveau + Lernzuwachs)</span>
+                                <h3 class="font-display font-bold text-lg text-slate-900 mt-0.5">Orientierungswert aus dem aktuellen 4K-Profil</h3>
+                                <p class="text-xs text-slate-600 mt-1" id="gradeExplanationText">Berechnung auf Basis der erreichten Entwicklungsstufen und des Zuwachses seit dem Kick-Off.</p>
+                            </div>
+                            <div class="flex items-center gap-4 shrink-0">
+                                <div class="text-center px-4 py-2 rounded-xl bg-white border border-indigo-200 shadow-sm">
+                                    <div class="text-[11px] font-semibold uppercase text-slate-400">System-Vorschlag</div>
+                                    <div id="suggestedGradeDisplay" class="font-display font-bold text-3xl text-indigo-700">2</div>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase text-slate-500 mb-1">Festgelegte Note (1–6)</label>
+                                    <select id="manualGradeSelect" onchange="setManualGrade(this.value)" class="px-3 py-2 rounded-xl border border-indigo-300 bg-white font-bold text-base text-slate-900 focus:outline-none">
+                                        <option value="auto">Automatisch (Vorschlag)</option>
+                                        <option value="1">Note 1 (sehr gut)</option>
+                                        <option value="2">Note 2 (gut)</option>
+                                        <option value="3">Note 3 (befriedigend)</option>
+                                        <option value="4">Note 4 (ausreichend)</option>
+                                        <option value="5">Note 5 (mangelhaft)</option>
+                                        <option value="6">Note 6 (ungenügend)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Skala 1-6 mit transparenten Ankern -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5" id="gradeScaleCards">
+                            <!-- Dynamisch gefüllt -->
+                        </div>
+
+                        <!-- Pädagogische Begründung / Verbalbeurteilung -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-xs font-semibold text-slate-700">Begründung der Leistungsbewertung &amp; Lernentwicklungsbericht</label>
+                                <button onclick="generateNarrativeReport()" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 no-print">
+                                    ✨ Textvorschlag aus Profil erzeugen
+                                </button>
+                            </div>
+                            <textarea id="gradeRationaleText" oninput="syncActiveRecordMetadata()" rows="3" class="w-full p-3 text-xs sm:text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500" placeholder="Transparente Erläuterung für das Rückmeldegespräch..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inneres & Äußeres Feedback (nur in Reiter 1: Selbsteinschätzung sichtbar) -->
+            <div id="studentFeedbackBridgeCard" class="hidden"></div>
+
+            <!-- Platzhalter-Abstand unten, damit der schwebende Kompass keine Eingabefelder verdeckt -->
+            <div class="h-56 sm:h-64 no-print" aria-hidden="true"></div>
+        </div>
+
+        <!-- SCHWEBENDER LIVE-KOMPASS (GLASSMORPHIC HUD – IMMER SICHTBAR BEIM AUSFÜLLEN) -->
+        <div id="hudBackdrop" onclick="setHudSize('orb')" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden no-print"></div>
+
+        <aside id="liveCompassHud" aria-label="Schwebender I2D 4K-Live-Kompass"
+               class="compass-hud fixed bottom-4 right-4 z-40 w-[265px] sm:w-[315px] rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden">
+
+            <!-- Ziehbare Kopfzeile des Live-Kompasses -->
+            <div id="hudDragHandle" title="Ziehen, um den Kompass frei auf dem Bildschirm zu verschieben"
+                 class="flex items-center justify-between gap-2 px-3.5 py-2 bg-slate-900 text-white cursor-move select-none no-print">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-slate-400 text-xs tracking-tighter shrink-0">⋮⋮</span>
+                    <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+                    <span id="hudHeaderTitle" class="font-display font-bold text-xs truncate">I2D Live-Kompass</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="hudBtnOrb" onclick="setHudSize('orb')" title="Kompakter Live-Orb"
+                            class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-orange-500 text-white transition">
+                        Orb
+                    </button>
+                    <button id="hudBtnLarge" onclick="setHudSize('large')" title="Großansicht / Lupe"
+                            class="px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-300 hover:bg-slate-800 transition">
+                        Groß
+                    </button>
+                    <button id="hudBtnMini" onclick="setHudSize('mini')" title="Auf Mini-Badge minimieren"
+                            class="px-2 py-0.5 rounded-md text-[10px] font-bold text-slate-300 hover:bg-slate-800 transition">
+                        —
+                    </button>
+                </div>
+            </div>
+
+            <!-- Minimierte Mini-Pill-Ansicht -->
+            <div id="hudMiniPill" onclick="setHudSize('orb')" class="hidden cursor-pointer px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-orange-50/70 transition no-print">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-display font-bold text-xs shrink-0">
+                        I2D
+                    </div>
+                    <div>
+                        <div class="text-xs font-bold text-slate-900">4K-Kompass öffnen</div>
+                        <div id="hudMiniSummary" class="text-[11px] text-slate-500">Ø Stufe 2.6 · Live-Vorschau</div>
+                    </div>
+                </div>
+                <span class="px-2 py-1 rounded-lg bg-orange-100 text-orange-800 text-[11px] font-bold">↗</span>
+            </div>
+
+            <!-- Erweiterter Kompass-Körper (Orb & Großansicht) -->
+            <div id="hudExpandedBody" class="p-3 sm:p-3.5">
+                <!-- Live-Status-Zeile / Sonar-Feedback-Anzeige -->
+                <div class="flex items-center justify-between gap-2 mb-1.5 px-1">
+                    <span id="hudFocusLabel" class="text-[11px] font-semibold text-slate-700 truncate">
+                        Gesamtprofil · Live-Vorschau
+                    </span>
+                    <span id="hudDeltaPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0 transition-all">
+                        Reine Anzeige
+                    </span>
+                </div>
+
+                <!-- SVG Kreis-Fadenkreuz Container (nicht anklickbar) -->
+                <div class="relative w-full flex justify-center items-center overflow-hidden">
+                    <svg id="radarSvg" viewBox="0 0 700 540" class="w-full h-auto select-none radar-visual" aria-label="Visuelles I2D 4K-Fadenkreuz mit Methodenring und optionalem Notensektor"></svg>
+                </div>
+
+                <!-- Kompakte Legende & Hinweis -->
+                <div class="mt-1.5 pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-slate-500 px-1">
+                    <span class="inline-flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-xs bg-orange-500/80 inline-block"></span>
+                        Stufe 1–5
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="w-2.5 h-2.5 rounded-full border border-dashed border-slate-700 inline-block"></span>
+                        Start
+                    </span>
+                    <span id="hudExternalLegend" class="hidden inline-flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600 inline-block"></span>Peer
+                        <span class="w-2 h-2 rounded-full bg-indigo-600 inline-block"></span>LuL
+                    </span>
+                    <span class="inline-flex items-center gap-1">
+                        <span class="px-1 rounded bg-emerald-600 text-white font-bold">✓/★</span>
+                        Methoden
+                    </span>
+                    <span id="activeLayerHint" class="text-[10px] font-semibold text-orange-600">
+                        Termin 1 / 36
+                    </span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ANSICHT B: LEHRKRAFT-COCKPIT & 360°-REFLEXION (Reiter 3a: Verwaltung & 360°-Gespräch) -->
+        <div id="teacherCockpitView" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Linke Spalte (4 Cols): Themen, Schüler:innen & Teams anlegen + JSON-Datenbank -->
+                <div class="lg:col-span-4 space-y-4">
+                    <!-- Projektthemen anlegen & verwalten (Lehrkraft) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center font-bold text-sm">📌</span>
+                            <div>
+                                <h2 class="font-display font-bold text-base text-slate-900">Projektthemen verwalten</h2>
+                                <p class="text-[11px] text-slate-500">Themen für das Auswahl-Dropdown anlegen</p>
+                            </div>
+                        </div>
+                        <div class="space-y-2.5">
+                            <div class="flex gap-2">
+                                <input type="text" id="newTopicTitleInput" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewProjectTopic();}" placeholder="z. B. Grüne Schulhof-Oase" class="flex-1 px-3 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-orange-500">
+                                <button onclick="createNewProjectTopic()" class="px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition shadow-sm shrink-0">
+                                    + Anlegen
+                                </button>
+                            </div>
+                            <div id="topicsManagerList" class="space-y-1.5 max-h-[150px] overflow-y-auto pr-1">
+                                <!-- Dynamische Themenliste -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Neuen Datensatz anlegen -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">+</span>
+                            <div>
+                                <h2 class="font-display font-bold text-base text-slate-900">Schüler:in / Team anlegen</h2>
+                                <p class="text-[11px] text-slate-500">Wird direkt in der JSON-Datenbank gespeichert</p>
+                            </div>
+                        </div>
+                        <div class="space-y-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Name (Schüler:in)</label>
+                                <input type="text" id="newStudentName" placeholder="z. B. Leonie Weber" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Team / Gruppe</label>
+                                    <input type="text" id="newStudentTeam" placeholder="z. B. Team Solar" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Klasse / Kurs</label>
+                                    <input type="text" id="newStudentClass" placeholder="z. B. 9b / Projektkurs" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Projektthema</label>
+                                <select id="newStudentProject" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500 bg-white">
+                                    <!-- Dynamisch aus Themenliste befüllt -->
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">SuS-Passwort</label>
+                                    <input type="text" id="newStudentPersonalPw" placeholder="Auto (z. B. leonie123)" class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Peer-Passwort</label>
+                                    <input type="text" id="newStudentPeerPw" placeholder="Auto (z. B. peer-leonie)" class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-200 focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <button onclick="createNewStudentRecord()" class="w-full py-2 px-4 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition shadow-sm">
+                                In Datenbank anlegen &amp; öffnen
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Übersicht aller Schüler:innen & Teams -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-slate-900">Klassen- &amp; Team-Datenbank</h3>
+                                <p class="text-[11px] text-slate-500">Klicken für 360°-Reflexionsvergleich</p>
+                            </div>
+                            <select id="teamFilterSelect" onchange="renderCockpitView()" class="px-2.5 py-1 text-xs rounded-lg border border-slate-200 bg-slate-50 font-medium">
+                                <option value="ALL">Alle Teams</option>
+                            </select>
+                        </div>
+                        <div id="studentListContainer" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+                            <!-- Dynamische Liste -->
+                        </div>
+                    </div>
+
+                    <!-- JSON-Datenbank Inspektor -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">JSON-Datenbank (Live)</span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="toggleJsonPreview()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800" id="toggleJsonPreviewBtn">
+                                    JSON anzeigen
+                                </button>
+                                <button onclick="resetDemoDatabase()" class="text-xs font-medium text-slate-400 hover:text-rose-600" title="Beispieldaten wiederherstellen">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mb-2">
+                            Alle Änderungen werden automatisch lokal gesichert und können als <code>.json</code> exportiert oder geteilt werden.
+                        </p>
+                        <div id="jsonPreviewBox" class="hidden space-y-2">
+                            <textarea id="jsonRawTextarea" readonly rows="8" class="w-full p-2.5 text-[11px] font-mono rounded-xl bg-slate-900 text-emerald-300 border border-slate-700 focus:outline-none"></textarea>
+                            <button onclick="copyJsonToClipboard()" class="w-full py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition">
+                                JSON in Zwischenablage kopieren
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rechte Spalte (8 Cols): 360°-Reflexions- & Gesprächsboard -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800" id="cockpitTeamBadge">Team</span>
+                                    <span class="text-xs text-slate-400" id="cockpitClassLabel">Klasse</span>
+                                </div>
+                                <h2 class="font-display font-bold text-xl text-slate-900 mt-1" id="cockpitStudentTitle">360°-Kompetenzspiegel</h2>
+                                <p class="text-xs text-slate-500" id="cockpitProjectSubtitle">Projektthema</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 no-print">
+                                <button onclick="switchRoleTab('self')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100">
+                                    Selbst im Kreis bearbeiten
+                                </button>
+                                <button onclick="switchRoleTab('peer')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">
+                                    Peer im Kreis bearbeiten
+                                </button>
+                                <button onclick="switchTeacherSubView('circle')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">
+                                    Lehrkraft im Kreis bearbeiten
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 360°-Überlagerungs-Fadenkreuz + Gesprächsimpulse -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center mt-4">
+                            <div class="md:col-span-6 flex flex-col items-center">
+                                <svg id="comparisonRadarSvg" viewBox="0 0 420 380" class="w-full max-w-[360px] h-auto select-none" aria-label="360-Grad Vergleichsdiagramm Selbst, Peer und Lehrkraft"></svg>
+                                <div class="flex flex-wrap justify-center gap-3 mt-1 text-xs">
+                                    <span class="inline-flex items-center gap-1.5 font-medium text-orange-800">
+                                        <span class="w-3 h-3 rounded-full bg-orange-500 inline-block"></span> Selbst (SuS)
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5 font-medium text-emerald-800">
+                                        <span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Peer (Team)
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5 font-medium text-indigo-800">
+                                        <span class="w-3 h-3 rounded-full bg-indigo-600 inline-block"></span> Lehrkraft
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="md:col-span-6 space-y-3">
+                                <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200">
+                                    <div class="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-900 mb-1.5">
+                                        <span>💬</span> Gesprächsanlässe für das Lerncoaching
+                                    </div>
+                                    <div id="conversationPromptsList" class="space-y-2 text-xs text-slate-800 leading-relaxed">
+                                        <!-- Automatisch generierte Gesprächsimpulse aus Differenzen -->
+                                    </div>
+                                </div>
+
+                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                                    <label class="block text-xs font-bold text-slate-800 mb-1">
+                                        Gemeinsame Zielvereinbarung &amp; Gesprächsnotiz (LuL &amp; SuS)
+                                    </label>
+                                    <textarea id="coachingConversationNotes" rows="3" oninput="updateCoachingNotes(this.value)" class="w-full p-2.5 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-indigo-500" placeholder="Vereinbarter nächster Entwicklungsschritt, Scaffolding-Absprache oder Erkenntnis aus dem Reflexionsgespräch..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detaillierte Gegenüberstellung aller Kompetenzen: Selbst vs. Peer vs. Lehrkraft -->
+                        <div class="mt-6 pt-5 border-t border-slate-200">
+                            <h3 class="font-display font-bold text-base text-slate-900 mb-3">
+                                Perspektiven-Abgleich &amp; Praxisbelege im Detail
+                            </h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse min-w-[680px]">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                            <th class="p-3 w-40">Kompetenz</th>
+                                            <th class="p-3 text-orange-700">Selbsteinschätzung</th>
+                                            <th class="p-3 text-emerald-700">Peer-Feedback</th>
+                                            <th class="p-3 text-indigo-700">Lehrkraft</th>
+                                            <th class="p-3">Reflexions-Impuls</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="comparisonTableBody" class="divide-y divide-slate-200 text-xs">
+                                        <!-- Dynamisch gefüllt -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANSICHT C: LEHRKRAFT TERMIN- & PHASENPLANUNG (Reiter 3c) -->
+        <div id="teacherPhasePlanView" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
+                <!-- Kopfzeile -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">Projektstruktur &amp; Zeitplanung</span>
+                        <h2 class="font-display font-bold text-xl text-slate-900 mt-1">Termine &amp; Zuteilung auf die Projektphasen gestalten</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Lege die Gesamtanzahl der Unterrichtstermine fest und verteile sie flexibel auf die einzelnen Projektphasen. Die Änderungen werden sofort für alle Schüler:innen und in der JSON-Datenbank übernommen.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <button onclick="resetPhasePlanToDefault()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition">
+                            Standard (36 Termine) wiederherstellen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gesamttermine & Schnellvorlagen -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                    <div class="lg:col-span-5 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-col justify-between gap-3">
+                        <div>
+                            <label for="totalSessionsInput" class="block text-xs font-bold uppercase tracking-wider text-indigo-900 mb-1">
+                                Geplante Gesamtanzahl der Termine
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="totalSessionsInput" min="1" max="200" onchange="setTotalSessionsTarget(this.value)" class="w-28 px-3 py-2 text-lg font-display font-bold rounded-xl border border-indigo-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/30">
+                                <button onclick="distributeSessionsProportionally()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition shadow-sm">
+                                    Proportional auf Phasen verteilen
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-indigo-200/70">
+                            <span class="text-[11px] font-medium text-indigo-800 mr-1">Schnellwahl:</span>
+                            <button onclick="applySessionPreset(5)" class="px-2 py-1 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100 transition">Projektwoche (5)</button>
+                            <button onclick="applySessionPreset(12)" class="px-2 py-1 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100 transition">Quartal (12)</button>
+                            <button onclick="applySessionPreset(18)" class="px-2 py-1 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100 transition">Halbjahr (18)</button>
+                            <button onclick="applySessionPreset(36)" class="px-2 py-1 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-900 hover:bg-indigo-100 transition">Schuljahr (36)</button>
+                        </div>
+                    </div>
+
+                    <!-- Status-Bilanz & Visuelle Zeitleiste -->
+                    <div class="lg:col-span-7 p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Verteilungs-Bilanz</div>
+                                <div id="phaseAllocationSummary" class="text-sm font-semibold text-slate-900 mt-0.5">
+                                    Zugewiesen: 36 von 36 Terminen
+                                </div>
+                            </div>
+                            <div id="phaseAllocationAction"></div>
+                        </div>
+
+                        <!-- Proportionaler Zeitstrahl -->
+                        <div>
+                            <div id="phaseTimelineBar" class="w-full h-7 rounded-xl overflow-hidden flex bg-slate-200 border border-slate-300/80 shadow-inner">
+                                <!-- Dynamisch gefüllt -->
+                            </div>
+                            <div id="phaseTimelineLegend" class="flex flex-wrap gap-3 mt-2 text-[11px] text-slate-600">
+                                <!-- Dynamisch gefüllt -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phasen-Zuteilungstabelle -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-display font-bold text-base text-slate-900">Phasen &amp; Termin-Zuteilung im Detail</h3>
+                        <button onclick="addProjectPhase()" class="px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700 transition shadow-sm no-print">
+                            + Weitere Phase hinzufügen
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left border-collapse min-w-[680px]">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="p-3 w-12 text-center">#</th>
+                                    <th class="p-3">Phasenbezeichnung (editierbar)</th>
+                                    <th class="p-3 w-44">Termin-Zeitraum</th>
+                                    <th class="p-3 w-44">Anzahl Termine</th>
+                                    <th class="p-3 w-24 text-right">Anteil</th>
+                                    <th class="p-3 w-16 text-center no-print">Aktion</th>
+                                </tr>
+                            </thead>
+                            <tbody id="phasePlannerTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                                <!-- Dynamisch gefüllt -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANSICHT D: LEHRKRAFT PASSWORT- & ZUGANGSVERWALTUNG (Reiter 3d) -->
+        <div id="teacherPasswordsView" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
+                <!-- Kopfzeile -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">Datenschutz &amp; Rollenrechte</span>
+                        <h2 class="font-display font-bold text-xl text-slate-900 mt-1">Passwörter &amp; persönliche Zugänge verwalten</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Im <strong>Passwortschutz-Modus</strong> öffnen Schülerinnen und Schüler mit ihrem persönlichen Passwort ausschließlich ihre eigene Seite, während das Peer-Feedback nur mit dem jeweiligen Peer-Passwort freigeschaltet wird.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 no-print">
+                        <button onclick="copyAllCredentialsSummary()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 hover:bg-slate-200 transition">
+                            📋 Alle Zugangsdaten kopieren
+                        </button>
+                        <button onclick="activateProtectedPortalNow()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+                            🔒 Jetzt sperren &amp; Login-Portal öffnen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Betriebsmodus & Lehrkraft-Masterpasswort -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-6 p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Aktiver Betriebsmodus</div>
+                            <h3 id="pwModeStatusHeading" class="font-display font-bold text-base text-slate-900 mt-0.5">
+                                Vorführversion (Ohne Passwort)
+                            </h3>
+                            <p class="text-xs text-slate-600 mt-1">
+                                Wechsle jederzeit zwischen der offenen Vorführversion für Präsentationen und dem passwortgeschützten Schulbetrieb.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
+                            <button onclick="setAuthMode('demo')" id="pwCardModeDemoBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-600 text-white transition">
+                                Vorführversion aktivieren
+                            </button>
+                            <button onclick="setAuthMode('protected')" id="pwCardModeProtBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+                                🔒 Passwortschutz aktivieren
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-6 p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-col justify-between gap-3">
+                        <div>
+                            <label for="teacherMasterPasswordInput" class="block text-xs font-bold uppercase tracking-wider text-indigo-900">
+                                Lehrkraft-Passwort (Lehrerportal)
+                            </label>
+                            <p class="text-xs text-indigo-800/80 mt-0.5">
+                                Standardmäßig <code class="px-1 py-0.5 rounded bg-white font-mono font-bold">123456</code>. Schaltet alle Schülerdaten, die 360°-Reflexion und diese Verwaltung frei.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 pt-2 border-t border-indigo-200/70">
+                            <input type="text" id="teacherMasterPasswordInput" value="123456"
+                                   class="flex-1 px-3 py-1.5 text-sm font-mono font-bold rounded-xl border border-indigo-300 bg-white text-indigo-950 focus:outline-none focus:border-indigo-500">
+                            <button onclick="updateTeacherMasterPassword()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition shadow-sm shrink-0">
+                                Speichern
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Persönliche SuS- & Peer-Passwörter Tabelle -->
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-left border-collapse min-w-[680px]">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="p-3">Schüler:in &amp; Team</th>
+                                <th class="p-3 text-orange-800">Persönliches SuS-Passwort</th>
+                                <th class="p-3 text-emerald-800">Peer-Feedback-Passwort</th>
+                                <th class="p-3">Zugewiesener Peer (optional)</th>
+                                <th class="p-3 text-right no-print">Zugang</th>
+                            </tr>
+                        </thead>
+                        <tbody id="passwordsTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                            <!-- Dynamisch befüllt -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- DRUCKVORSCHAU & PORTFOLIO-DRUCKBOGEN MODAL -->
+    <div id="printPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+        <div id="printPreviewDialog" class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- Steuerleiste der Druckvorschau -->
+            <div id="printModalHeader" class="no-print px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center font-display font-bold text-xs text-white">
+                        I2D
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-sm sm:text-base">Druckvorschau · Portfolio- &amp; Entwicklungsbogen</h3>
+                        <p class="text-[11px] text-slate-300">Alle Kompetenzstufen, Belege, Methoden &amp; der 4K-Kompass zusammengefasst</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="tryTriggerNativePrint()" class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition shadow-sm flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        <span>Jetzt drucken / PDF</span>
+                    </button>
+                    <button onclick="downloadStandalonePrintFile()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Druckbogen speichern (.html)</span>
+                    </button>
+                    <button onclick="closePrintPreview()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold transition">
+                        ✕ Schließen
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hinweis für sandboxed Preview-Fenster -->
+            <div id="printSandboxHint" class="no-print px-5 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <span>
+                    💡 <strong>Druckvorschau:</strong> Prüfe hier den fertigen Portfolio-Bogen und klicke oben auf <strong>„Jetzt drucken / PDF“</strong> (alternativ <strong>Strg + P</strong> / <strong>Cmd + P</strong> oder <strong>„Druckbogen speichern (.html)“</strong>).
+                </span>
+            </div>
+
+            <!-- Scrollbarer A4-Inhalt -->
+            <div id="printPreviewContent" class="p-6 sm:p-8 overflow-y-auto bg-white text-slate-900 space-y-6">
+                <!-- Dynamisch befüllt -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast-Benachrichtigung (statt alert()) -->
+    <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg transition-all"></div>
+

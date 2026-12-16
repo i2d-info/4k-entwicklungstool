@@ -1,0 +1,111 @@
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        /* Rein visuelle SVG-Darstellung (ohne Klick-Bewertung im Kreis) */
+        .radar-visual {
+            pointer-events: none;
+        }
+        .tab-btn-active {
+            border-bottom: 2px solid #ea580c;
+            color: #ea580c;
+            font-weight: 600;
+        }
+        /* Schwebender Glas-Kompass (Live-HUD) */
+        .compass-hud {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.88);
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.25s ease,
+                        transform 0.25s ease;
+        }
+        .compass-hud.is-dragging {
+            transition: none !important;
+            user-select: none;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.32);
+        }
+        .compass-hud.hud-large {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            right: auto !important;
+            bottom: auto !important;
+            transform: translate(-50%, -50%) !important;
+            width: min(94vw, 650px) !important;
+            z-index: 50 !important;
+            background: rgba(255, 255, 255, 0.97);
+        }
+        @keyframes sonarPulse {
+            0% {
+                transform: scale(0.75);
+                opacity: 0.75;
+            }
+            100% {
+                transform: scale(1.45);
+                opacity: 0;
+            }
+        }
+        .sonar-ring {
+            transform-origin: 350px 270px;
+            animation: sonarPulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Druckansicht für Projektmappe / Portfolio */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+            }
+            body.is-printing-modal > *:not(#printPreviewModal) {
+                display: none !important;
+            }
+            body.is-printing-modal #printPreviewModal {
+                position: static !important;
+                inset: auto !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+            body.is-printing-modal #printPreviewDialog {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            body.is-printing-modal #printPreviewContent {
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            .print-avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            .compass-hud {
+                position: static !important;
+                transform: none !important;
+                width: 100% !important;
+                max-width: 620px !important;
+                margin: 1.5rem auto 0 auto !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            #hudMiniPill, #hudBackdrop {
+                display: none !important;
+            }
+            #hudExpandedBody {
+                display: block !important;
+            }
+        }
