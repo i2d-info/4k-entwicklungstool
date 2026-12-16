@@ -14,7 +14,7 @@
                 shortTitle: 'Kreativität',
                 modelName: 'Taxonomy of Creative Design (Peter Nilsson / CCR)',
                 axesInfo: 'Achsen: Neuheit in der Form & Neuheit im Inhalt',
-                color: '#f97316',
+                color: '#FC6933',
                 lightBg: '#fff7ed',
                 borderCol: '#fed7aa',
                 textCol: '#9a3412',
@@ -296,9 +296,9 @@
         ];
 
         const PERSPECTIVE_META = {
-            self: { label: 'Selbsteinschätzung (SuS)', short: 'Selbst', color: '#f97316' },
-            peer: { label: 'Peer-Feedback (Team / Hospitation)', short: 'Peer', color: '#10b981' },
-            coach: { label: 'Lernbegleitung (Lehrkraft)', short: 'Lehrkraft', color: '#4f46e5' }
+            self: { label: 'Selbsteinschätzung (SuS)', short: 'Selbst', color: '#FC6933' },
+            peer: { label: 'Peer-Feedback (Team / Hospitation)', short: 'Peer', color: '#4D888E' },
+            coach: { label: 'Lernbegleitung (Lehrkraft)', short: 'Lehrkraft', color: '#245A89' }
         };
 
         const DEFAULT_PHASE_PLAN = [
@@ -802,6 +802,11 @@
             // Im laufenden Schüler-/Peer-Login darf nicht ohne Abmeldung auf Demo umgeschaltet werden
             if (database.authMode === 'protected' && authSession && authSession.role !== 'coach' && mode === 'demo') {
                 showToast('Bitte zuerst abmelden, um den Modus zu wechseln.');
+                return;
+            }
+            // Ohne Lehrkraft-Anmeldung darf der Passwortschutz nicht per Klick auf „Vorführversion“ aufgehoben werden
+            if (database.authMode === 'protected' && mode === 'demo' && (!authSession || authSession.role !== 'coach')) {
+                showToast('Nur die Lehrkraft kann zur Vorführversion wechseln – bitte mit dem Lehrkraft-Passwort anmelden.');
                 return;
             }
 
@@ -1459,7 +1464,7 @@
             persistWorkspaceToActiveRecord(true);
             rec.selfCompletedSessions[state.selectedSession] = true;
             saveDatabaseToStorage();
-            triggerCompassPulse('#10b981', `T${state.selectedSession} · Äußeres Feedback frei!`);
+            triggerCompassPulse('#4D888E', `T${state.selectedSession} · Äußeres Feedback frei!`);
             renderAll();
             showToast(`Inneres Feedback für Termin ${state.selectedSession} abgeschlossen – Peer- & Lehrkraft-Einschätzung sind jetzt sichtbar!`);
         }
@@ -1683,13 +1688,13 @@
                         const peerR = innerCoreR + (peerLvl - 0.5) * stepWidth;
                         const pPos = polarToCartesian(cx, cy, peerR, midA - 7);
                         html += `
-                            <circle cx="${pPos.x}" cy="${pPos.y}" r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="1.3" pointer-events="none" />
+                            <circle cx="${pPos.x}" cy="${pPos.y}" r="4.5" fill="#4D888E" stroke="#ffffff" stroke-width="1.3" pointer-events="none" />
                         `;
 
                         const coachR = innerCoreR + (coachLvl - 0.5) * stepWidth;
                         const cPos = polarToCartesian(cx, cy, coachR, midA + 7);
                         html += `
-                            <circle cx="${cPos.x}" cy="${cPos.y}" r="4.5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.3" pointer-events="none" />
+                            <circle cx="${cPos.x}" cy="${cPos.y}" r="4.5" fill="#245A89" stroke="#ffffff" stroke-width="1.3" pointer-events="none" />
                         `;
                     }
 
@@ -1775,9 +1780,9 @@
                         const isCovered = gradeNum >= activeGrade;
                         const isExactSelected = gradeNum === activeGrade;
 
-                        const fillCol = isCovered ? '#4f46e5' : '#eef2ff';
+                        const fillCol = isCovered ? '#245A89' : '#eef4fa';
                         const fillOp = isExactSelected ? 0.92 : (isCovered ? 0.35 + ringIdx * 0.08 : 0.85);
-                        const strokeCol = isExactSelected ? '#312e81' : '#c7d2fe';
+                        const strokeCol = isExactSelected ? '#1c405f' : '#b6cde4';
 
                         const gPath = describeAnnularWedge(cx, cy, rIn, rOut, startA, endA);
                         html += `
@@ -1794,7 +1799,7 @@
                             <text x="${gPos.x}" y="${gPos.y}"
                                   text-anchor="middle" dominant-baseline="central"
                                   font-size="9.5" font-weight="${isExactSelected ? '800' : '600'}"
-                                  fill="${isExactSelected || (isCovered && ringIdx >= 3) ? '#ffffff' : '#312e81'}"
+                                  fill="${isExactSelected || (isCovered && ringIdx >= 3) ? '#ffffff' : '#1c405f'}"
                                   pointer-events="none">
                                 ${gradeNum}
                             </text>
@@ -1809,14 +1814,14 @@
                     const largeArcG = (endA - startA - 3) <= 180 ? "0" : "1";
                     html += `
                         <path d="M ${sStart.x} ${sStart.y} A ${sugR} ${sugR} 0 ${largeArcG} 1 ${sEnd.x} ${sEnd.y}"
-                              fill="none" stroke="#1e1b4b" stroke-width="2" stroke-dasharray="3,2"
+                              fill="none" stroke="#0f2133" stroke-width="2" stroke-dasharray="3,2"
                               pointer-events="none" />
                     `;
 
                     // Äußeres Info-Band im Noten-Sektor: Aktuelle Note
                     const badgePath = describeAnnularWedge(cx, cy, methodInnerR, methodOuterR, startA, endA);
                     html += `
-                        <path d="${badgePath}" fill="#312e81" stroke="#312e81" stroke-width="1"></path>
+                        <path d="${badgePath}" fill="#1c405f" stroke="#1c405f" stroke-width="1"></path>
                     `;
                     const bPos = polarToCartesian(cx, cy, (methodInnerR + methodOuterR) / 2, midA);
                     let bRot = midA;
@@ -1832,7 +1837,7 @@
 
                     // Gebogener Titel außen für Noten
                     html += `
-                        <text font-size="11.5" font-weight="700" fill="#312e81">
+                        <text font-size="11.5" font-weight="700" fill="#1c405f">
                             <textPath href="#titlePath_grades" startOffset="50%" text-anchor="middle">
                                 NOTEN (1–6)
                             </textPath>
@@ -1850,7 +1855,7 @@
             // Zentrumskreis: I2D 4K-Kern
             html += `
                 <circle cx="${cx}" cy="${cy}" r="${innerCoreR}" fill="#0f172a" stroke="#ffffff" stroke-width="3" pointer-events="none" />
-                <text x="${cx}" y="${cy - 4}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" pointer-events="none" style="font-family: 'Space Grotesk', sans-serif;">I2D</text>
+                <text x="${cx}" y="${cy - 4}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#ffffff" pointer-events="none" style="font-family: Inter, 'Segoe UI', system-ui, sans-serif;">I2D</text>
                 <text x="${cx}" y="${cy + 10}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="600" fill="#fdba74" pointer-events="none">4K-KOMPASS</text>
             `;
 
@@ -1877,11 +1882,11 @@
         }
 
         function triggerCompassPulse(color, pillText) {
-            state.pulseEffect = { color: color || '#f97316', timestamp: Date.now() };
+            state.pulseEffect = { color: color || '#FC6933', timestamp: Date.now() };
             const pill = document.getElementById('hudDeltaPill');
             if (pill && pillText) {
                 pill.textContent = pillText;
-                pill.style.backgroundColor = color || '#f97316';
+                pill.style.backgroundColor = color || '#FC6933';
                 pill.style.color = '#ffffff';
                 clearTimeout(window._hudPillTimer);
                 window._hudPillTimer = setTimeout(() => {
@@ -2264,7 +2269,7 @@
                 saveDatabaseToStorage();
             }
 
-            triggerCompassPulse('#ea580c', `Termin ${nextSession} / ${maxSessions}`);
+            triggerCompassPulse('#E85A24', `Termin ${nextSession} / ${maxSessions}`);
             renderAll();
         }
 
@@ -2401,14 +2406,14 @@
                 svg += `
                     <g onclick="selectEvaluationSession(${item.session})" class="cursor-pointer">
                         <rect x="${xRect + 1}" y="${topPad - 4}" width="${colW - 2}" height="${plotH + 24}" rx="5"
-                              fill="${isSelected ? '#ffedd5' : (item.isRecorded ? '#f1f5f9' : 'transparent')}"
-                              stroke="${isSelected ? '#f97316' : 'transparent'}" stroke-width="1.2" />
+                              fill="${isSelected ? '#ffe4d6' : (item.isRecorded ? '#f1f5f9' : 'transparent')}"
+                              stroke="${isSelected ? '#FC6933' : 'transparent'}" stroke-width="1.2" />
                         <text x="${xCenter}" y="${topPad + plotH + 13}" text-anchor="middle" font-size="8.5"
                               font-weight="${isSelected || item.isRecorded ? '700' : '500'}"
-                              fill="${isSelected ? '#c2410c' : (item.isRecorded ? '#0f172a' : '#94a3b8')}">
+                              fill="${isSelected ? '#c4461a' : (item.isRecorded ? '#0f172a' : '#94a3b8')}">
                             ${item.session}
                         </text>
-                        ${item.isRecorded ? `<circle cx="${xCenter}" cy="${topPad + plotH + 4}" r="2" fill="#10b981" />` : ''}
+                        ${item.isRecorded ? `<circle cx="${xCenter}" cy="${topPad + plotH + 4}" r="2" fill="#4D888E" />` : ''}
                     </g>
                 `;
             });
@@ -2663,7 +2668,7 @@
                 state.focusedCompetency = targetComp;
             }
             const statusNames = ['Offen', 'Erprobt (✓)', 'Sicher angewendet (★)'];
-            const compCol = COMPETENCIES[targetComp]?.color || '#10b981';
+            const compCol = COMPETENCIES[targetComp]?.color || '#4D888E';
             triggerCompassPulse(compCol, `${m.short}: ${statusNames[m.status]}`);
             showToast(`${m.name}: ${statusNames[m.status]}`);
             persistWorkspaceToActiveRecord();
@@ -2753,7 +2758,7 @@
             }
             const { suggested } = calculateSuggestedGrade();
             const displayGrade = state.manualGrade === null ? suggested : state.manualGrade;
-            triggerCompassPulse('#4f46e5', `Note: ${displayGrade}`);
+            triggerCompassPulse('#245A89', `Note: ${displayGrade}`);
             persistWorkspaceToActiveRecord();
             renderAll();
             if (val !== 'auto') {
@@ -3172,9 +3177,9 @@
                 `;
             }
 
-            html += buildPolygon(selfLvls, '#f97316', '#f97316');
-            html += buildPolygon(peerLvls, '#10b981', '#10b981', '4,2');
-            html += buildPolygon(coachLvls, '#4f46e5', '#4f46e5');
+            html += buildPolygon(selfLvls, '#FC6933', '#FC6933');
+            html += buildPolygon(peerLvls, '#4D888E', '#4D888E', '4,2');
+            html += buildPolygon(coachLvls, '#245A89', '#245A89');
 
             svg.innerHTML = html;
         }
@@ -4102,9 +4107,9 @@
                 `;
             }
 
-            html += buildPoly(selfLvls, '#f97316', '#f97316');
-            html += buildPoly(peerLvls, '#10b981', '#10b981', '4,2');
-            html += buildPoly(coachLvls, '#4f46e5', '#4f46e5');
+            html += buildPoly(selfLvls, '#FC6933', '#FC6933');
+            html += buildPoly(peerLvls, '#4D888E', '#4D888E', '4,2');
+            html += buildPoly(coachLvls, '#245A89', '#245A89');
 
             svg.innerHTML = html;
         }
@@ -4315,11 +4320,9 @@
 <head>
     <meta charset="UTF-8">
     <title>${escapeHtml(title)}</title>
-    <script src="https://cdn.tailwindcss.com"><\/script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>${(document.getElementById('appCss') || {}).textContent || ''}</style>
     <style>
-        body { font-family: 'Inter', sans-serif; color: #0f172a; background: #ffffff; }
-        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        body { color: #1d2330; background: #ffffff; }
         .print-avoid-break { break-inside: avoid; page-break-inside: avoid; }
         @media print {
             .no-print { display: none !important; }

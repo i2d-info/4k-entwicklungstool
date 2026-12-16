@@ -1,1 +1,6 @@
 node_modules/
+# Keine echten Lerngruppen-Daten ins Repository (JSON-Exporte, Druckbögen)
+*.json
+!package.json
+!package-lock.json
+I2D_4K_Druckbogen_*.html

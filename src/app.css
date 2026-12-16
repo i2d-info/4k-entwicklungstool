@@ -1,11 +1,26 @@
+        /* i2d-Erscheinungsbild wie im Zeugnis-Tool V7 (Farben in tailwind.config.js) */
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
-            color: #0f172a;
+            font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            background-color: #f0f4f4;
+            color: #1d2330;
         }
         .font-display {
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            letter-spacing: -0.01em;
         }
+        header.i2d-top {
+            border-bottom: 3px solid transparent;
+            border-image: linear-gradient(90deg, #FC6933, #8fb79a 45%, #4D888E 65%, #245A89) 1;
+        }
+        a.i2d-brand { text-decoration: none; color: inherit; }
+        .i2d-credit {
+            text-align: center;
+            font-size: 12px;
+            color: #5d6676;
+            padding: 14px 16px 22px;
+        }
+        .i2d-credit a { color: #245A89; text-decoration: none; }
+        .i2d-credit a:hover { text-decoration: underline; }
         /* Rein visuelle SVG-Darstellung (ohne Klick-Bewertung im Kreis) */
         .radar-visual {
             pointer-events: none;

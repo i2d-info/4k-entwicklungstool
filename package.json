@@ -1,18 +1,13 @@
 {
   "name": "4k-entwicklungstool",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
+  "private": true,
+  "description": "I2D 4K-Entwicklungstool – formatives Kompetenz- und Reflexionsschema (Kreativität, Kritisches Denken, Kollaboration, Kommunikation, optional BNE), offline im Browser",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node build.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "devDependencies": {
-    "tailwindcss": "^3.4.17"
-  }
+    "tailwindcss": "3.4.17"
+  },
+  "license": "AGPL-3.0-or-later",
+  "author": "Innovation2Didactics (https://www.i2d.info)"
 }

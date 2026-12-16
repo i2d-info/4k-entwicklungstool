@@ -1,27 +1,25 @@
 
     <!-- Kopfbereich & einheitliche 3-Reiter-Navigation -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <header class="i2d-top bg-white sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
             <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
                 <!-- Markenlogo & Titel -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-display font-bold text-base shadow-sm shrink-0" title="Innovation2Didactics (I2D)">
-                        I2D
-                    </div>
+                <a class="i2d-brand flex items-center gap-3 shrink-0" href="https://www.i2d.info" target="_blank" rel="noopener" title="Innovation2Didactics – www.i2d.info">
+                    <img src="__I2DLOGO__" alt="I2D" class="w-9 h-9 shrink-0">
                     <div>
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight">
+                            <h1 class="font-display font-bold text-lg sm:text-xl text-slate-900 tracking-tight leading-tight whitespace-nowrap">
                                 4K-Entwicklungstool
                             </h1>
-                            <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-orange-100 text-orange-800">
+                            <span class="px-2 py-0.5 text-xs font-medium rounded-full bg-emerald-100 text-emerald-800">
                                 Formativ &amp; Transparent
                             </span>
                         </div>
-                        <p class="text-xs text-slate-500">
-                            Innovation2Didactics (I2D) · Kompetenzentwicklung statt Defizitlogik
+                        <p class="text-xs text-slate-500 whitespace-nowrap" title="Kompetenzentwicklung statt Defizitlogik">
+                            by <b class="font-semibold text-orange-600">Innovation2Didactics</b>
                         </p>
                     </div>
-                </div>
+                </a>
 
                 <!-- Steuerelemente, 3-Reiter-Navigation & JSON-DB -->
                 <div class="flex flex-wrap items-center gap-2">
@@ -129,14 +127,13 @@
     </header>
 
     <!-- PASSWORTSCHUTZ-ZUGANGSPORTAL (nur sichtbar im Passwortschutz-Modus vor Anmeldung) -->
-    <section id="authGateOverlay" class="hidden flex-1 bg-gradient-to-br from-slate-100 via-orange-50/40 to-indigo-50/50 py-10 px-4 sm:px-6 flex items-center justify-center">
+    <section id="authGateOverlay" class="hidden flex-1 bg-gradient-to-br from-slate-100 via-orange-50/40 to-indigo-50/50 py-10 px-4 sm:px-6 flex flex-col items-center justify-center gap-5">
+        <div class="i2d-hero" role="img" aria-label="Innovation2Didactics"></div>
         <div class="max-w-lg w-full bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
             <!-- Kopfbereich des Zugangsportals -->
             <div class="bg-slate-900 text-white px-6 py-5 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-display font-bold text-base shrink-0 shadow-sm">
-                        I2D
-                    </div>
+                    <img src="__I2DLOGO__" alt="I2D" class="w-10 h-10 shrink-0 rounded-xl bg-white p-1">
                     <div>
                         <div class="text-xs font-semibold uppercase tracking-wider text-orange-400">Geschützter Bereich</div>
                         <h2 class="font-display font-bold text-lg">4K-Entwicklungstool · Anmeldung</h2>
@@ -542,9 +539,7 @@
             <!-- Minimierte Mini-Pill-Ansicht -->
             <div id="hudMiniPill" onclick="setHudSize('orb')" class="hidden cursor-pointer px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-orange-50/70 transition no-print">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-display font-bold text-xs shrink-0">
-                        I2D
-                    </div>
+                    <img src="__I2DLOGO__" alt="I2D" class="w-8 h-8 shrink-0 rounded-lg bg-white p-0.5">
                     <div>
                         <div class="text-xs font-bold text-slate-900">4K-Kompass öffnen</div>
                         <div id="hudMiniSummary" class="text-[11px] text-slate-500">Ø Stufe 2.6 · Live-Vorschau</div>
@@ -978,15 +973,20 @@
         </div>
     </main>
 
+    <!-- Namensnennung (Pflicht nach NOTICE.md) -->
+    <footer class="i2d-credit no-print">
+        Ein Werkzeug von <a href="https://www.i2d.info" target="_blank" rel="noopener">Innovation2Didactics</a> · www.i2d.info ·
+        <a href="https://github.com/andi-i2d/4k-entwicklungstool" target="_blank" rel="noopener">Quellcode</a> (freie Software, AGPLv3) ·
+        Alle Daten bleiben in diesem Browser.
+    </footer>
+
     <!-- DRUCKVORSCHAU & PORTFOLIO-DRUCKBOGEN MODAL -->
     <div id="printPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
         <div id="printPreviewDialog" class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
             <!-- Steuerleiste der Druckvorschau -->
             <div id="printModalHeader" class="no-print px-5 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-orange-500 flex items-center justify-center font-display font-bold text-xs text-white">
-                        I2D
-                    </div>
+                    <img src="__I2DLOGO__" alt="I2D" class="w-8 h-8 shrink-0 rounded-lg bg-white p-0.5">
                     <div>
                         <h3 class="font-display font-bold text-sm sm:text-base">Druckvorschau · Portfolio- &amp; Entwicklungsbogen</h3>
                         <p class="text-[11px] text-slate-300">Alle Kompetenzstufen, Belege, Methoden &amp; der 4K-Kompass zusammengefasst</p>
